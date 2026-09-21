@@ -1,3 +1,5 @@
+
+
 # Echoic
 
 **AI-powered speaking practice.** Import any audio, practice sentence by sentence, and get instant phoneme-level pronunciation scoring.
@@ -187,7 +189,7 @@ Copy `backend/.env.example` to `backend/.env`. All variables are optional except
 
 ### Alignment & Scoring
 
-> These use PyTorch — MPS **is** supported on Apple Silicon.
+> These use PyTorch. The default `uv` setup installs CPU-only PyTorch, so `mps` requires an MPS-enabled PyTorch build.
 
 | Variable | Default | Description |
 |---|---|---|
