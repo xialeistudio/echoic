@@ -25,7 +25,7 @@ export default function Layout({ children }) {
           <div className="flex items-center gap-2.5 px-2 py-3 overflow-hidden">
             <AudioWaveform className="w-5 h-5 shrink-0 text-primary" />
             {!collapsed && (
-              <span className="text-sm font-semibold text-sidebar-foreground truncate">Echonic</span>
+              <span className="text-sm font-semibold text-sidebar-foreground truncate">Echoic</span>
             )}
           </div>
 
