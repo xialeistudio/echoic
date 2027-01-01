@@ -111,14 +111,14 @@ impl Engine {
     }
 
     /// Check that files put in the models folder by hand are what they should be.
+    /// A wrong one is renamed, or its size alone would make it pass for the model later.
     pub fn verify(&self, files: &[ModelFile]) -> Result<()> {
         for file in files {
-            let found = digest(&self.dir.join(file.name))?;
-            ensure!(
-                found == file.sha256,
-                "{}",
-                tr!("error.model_wrong", name = file.name)
-            );
+            let path = self.dir.join(file.name);
+            if digest(&path)? != file.sha256 {
+                std::fs::rename(&path, self.dir.join(format!("{}.wrong", file.name)))?;
+                anyhow::bail!("{}", tr!("error.model_wrong", name = file.name));
+            }
         }
         Ok(())
     }
@@ -281,6 +281,10 @@ mod tests {
             .install(&files, &[dir.join("models/model.bin")])
             .unwrap();
         engine.verify(&files).unwrap();
+        // The right size but not the right content.
+        put("models/model.bin", "HELLO");
+        assert!(engine.verify(&files).is_err());
+        assert!(!engine.has(&files) && dir.join("models/model.bin.wrong").exists());
         std::fs::remove_dir_all(dir).unwrap();
     }
 }

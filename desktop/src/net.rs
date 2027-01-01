@@ -16,8 +16,13 @@ use ureq::{
 
 use crate::tr;
 
+/// Far more than any episode.
+const LIMIT: u64 = 1 << 30;
+
 fn agent() -> Agent {
     Agent::config_builder()
+        // Also refuses to be redirected to an address without encryption.
+        .https_only(true)
         .tls_config(
             TlsConfig::builder()
                 .provider(TlsProvider::NativeTls)
@@ -64,6 +69,11 @@ impl Progress {
     }
 }
 
+/// The BBC's links name the protocol of the address they lead to.
+fn encrypted(url: &str) -> String {
+    url.replace("/proto/http/", "/proto/https/")
+}
+
 /// Download to `dest`, continuing an earlier attempt. `dest` appears only once it is complete.
 pub fn download(url: &str, dest: &Path, expected: Option<u64>, progress: &Progress) -> Result<()> {
     if let Some(parent) = dest.parent() {
@@ -75,7 +85,7 @@ pub fn download(url: &str, dest: &Path, expected: Option<u64>, progress: &Progre
         have = 0;
     }
     if have == 0 || expected != Some(have) {
-        let mut request = agent().get(url);
+        let mut request = agent().get(encrypted(url));
         if have > 0 {
             request = request.header("Range", format!("bytes={have}-"));
         }
@@ -85,6 +95,7 @@ pub fn download(url: &str, dest: &Path, expected: Option<u64>, progress: &Progre
         }
         let size = response.body().content_length().map(|n| n + have);
         let total = expected.or(size).unwrap_or(0);
+        ensure!(total <= LIMIT, "{}", tr!("error.download"));
         progress.total.store(total, Ordering::Relaxed);
         progress.done.store(have, Ordering::Relaxed);
         let mut file: File = OpenOptions::new()
@@ -95,6 +106,7 @@ pub fn download(url: &str, dest: &Path, expected: Option<u64>, progress: &Progre
             .open(&part)?;
         let mut reader = response.body_mut().as_reader();
         let mut buffer = vec![0u8; 256 * 1024];
+        let mut got = have;
         loop {
             if progress.cancelled.load(Ordering::Relaxed) {
                 bail!("{}", tr!("error.cancelled"));
@@ -103,13 +115,30 @@ pub fn download(url: &str, dest: &Path, expected: Option<u64>, progress: &Progre
             if n == 0 {
                 break;
             }
+            got += n as u64;
+            ensure!(got <= LIMIT, "{}", tr!("error.download"));
             file.write_all(&buffer[..n])?;
             progress.done.fetch_add(n as u64, Ordering::Relaxed);
         }
         file.flush()?;
-        let got = fs::metadata(&part)?.len();
         ensure!(total == 0 || got == total, "{}", tr!("error.interrupted"));
     }
     fs::rename(&part, dest)?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn nothing_is_fetched_without_encryption() {
+        let bbc = "https://open.live.bbc.co.uk/a/proto/http/vpid/p0.mp3";
+        assert_eq!(
+            encrypted(bbc),
+            "https://open.live.bbc.co.uk/a/proto/https/vpid/p0.mp3"
+        );
+        let refused = agent().get("http://127.0.0.1:9/").call();
+        assert!(matches!(refused, Err(ureq::Error::RequireHttpsOnly(_))));
+    }
 }

@@ -103,6 +103,17 @@ pub fn resample(input: &[f32], from: u32, to: u32) -> Vec<f32> {
     out
 }
 
+/// Real recordings need small tables; an odd rate in a broken file could ask for gigabytes.
+fn can_resample(from: u32, to: u32) -> bool {
+    if from == 0 {
+        return false;
+    }
+    let g = gcd(from, to);
+    let (orig, new) = ((from / g) as u64, (to / g) as u64);
+    // Every table also reaches about six periods of the lower rate to both sides.
+    new * (orig + 13 * orig.div_ceil(new).max(1)) <= 16 << 20
+}
+
 fn gcd(a: u32, b: u32) -> u32 {
     if b == 0 { a } else { gcd(b, a % b) }
 }
@@ -153,6 +164,9 @@ pub fn import(source: &Path, dest: &Path) -> Result<f64> {
         decoded.copy_to_vec_interleaved(&mut interleaved);
         let mono = to_mono(&interleaved, channels);
         out.clear();
+        if resampler.is_none() && !can_resample(rate, LESSON_RATE) {
+            bail!("{}", tr!("error.codec"));
+        }
         let current =
             &mut resampler.get_or_insert_with(|| (rate, Resampler::new(rate, LESSON_RATE)));
         if current.0 != rate {
@@ -355,6 +369,19 @@ mod tests {
         (0..(rate as f64 * seconds) as usize)
             .map(|i| (2.0 * PI * 440.0 * i as f64 / rate as f64).sin() as f32)
             .collect()
+    }
+
+    #[test]
+    fn only_odd_sample_rates_are_refused() {
+        for rate in [
+            8_000, 11_025, 12_000, 16_000, 22_050, 24_000, 32_000, 44_100, 48_000, 88_200, 96_000,
+            176_400, 192_000,
+        ] {
+            assert!(can_resample(rate, LESSON_RATE), "{rate}");
+        }
+        for rate in [0, 191_999, 4_294_967_291] {
+            assert!(!can_resample(rate, LESSON_RATE), "{rate}");
+        }
     }
 
     #[test]

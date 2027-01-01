@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Desktop 0.1.1] - 2027-01-01
+
+### Security
+- BBC episodes were fetched over an unencrypted connection after a redirect; every connection is now encrypted, and a download is limited to 1 GB
+- A wrong model file put in the models folder by hand is set aside instead of being used after the warning
+- Audio files with a nonsensical sample rate are refused; they could use up the memory
+
 ## [Desktop 0.1.0] - 2027-01-01
 
 First release of the desktop app, tagged `desktop-v0.1.0`. The web version is unchanged.
