@@ -1,6 +1,15 @@
 # Everything goes through here: HTTPS, which browsers require for the microphone, and a password,
 # because Echoic has no login of its own.
 {$ECHOIC_DOMAIN} {
+	# Browsers send the password along even when another website makes the request.
+	@foreign {
+		not method GET HEAD OPTIONS
+		header Sec-Fetch-Site *
+		not header Sec-Fetch-Site same-origin
+		not header Sec-Fetch-Site none
+	}
+	respond @foreign 403
+
 	basic_auth {
 		{$ECHOIC_USER} {$ECHOIC_PASSWORD_HASH}
 	}
