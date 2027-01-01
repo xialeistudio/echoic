@@ -1,18 +1,35 @@
 #!/bin/bash
-# Build dist/Echoic.app and dist/echoic-macos-arm64.dmg. macOS only gives the microphone to an app with a usage description.
+# Build dist/macos-<arch>/Echoic.app and dist/echoic-macos-<arch>.dmg. Usage: bundle-macos.sh [arm64|x64]
+# macOS only gives the microphone to an app with a usage description.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
-# Must match LSMinimumSystemVersion below; the C++ libraries read it too.
-export MACOSX_DEPLOYMENT_TARGET=13.0
-cargo build --release --bin echoic
-
-app=dist/Echoic.app
-icons=dist/Echoic.iconset
+arch=${1:-arm64}
+app=dist/macos-$arch/Echoic.app
+icons=dist/macos-$arch/Echoic.iconset
 rm -rf "$app" "$icons"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$icons"
-cp target/release/echoic "$app/Contents/MacOS/"
+
+# Also the LSMinimumSystemVersion below; the C++ libraries read it too.
+case $arch in
+    arm64)
+        export MACOSX_DEPLOYMENT_TARGET=13.0
+        cargo build --release --bin echoic --target aarch64-apple-darwin
+        cp target/aarch64-apple-darwin/release/echoic "$app/Contents/MacOS/"
+        ;;
+    x64)
+        # ONNX Runtime 1.23.2 is the last one built for Intel Macs, and it asks for 13.4.
+        export MACOSX_DEPLOYMENT_TARGET=13.4
+        source scripts/intel-mac.sh
+        cargo build --release --bin echoic --target x86_64-apple-darwin
+        cp target/x86_64-apple-darwin/release/echoic "$app/Contents/MacOS/"
+        mkdir -p "$app/Contents/Frameworks"
+        cp "$ORT_LIB_PATH/libonnxruntime.1.23.2.dylib" "$app/Contents/Frameworks/"
+        codesign --force --sign - "$app/Contents/Frameworks/libonnxruntime.1.23.2.dylib"
+        ;;
+    *) echo "unknown: $arch" >&2; exit 1 ;;
+esac
 
 for size in 16 32 128 256 512; do
     rsvg-convert -w $size -h $size assets/icon/icon.svg -o "$icons/icon_${size}x${size}.png"
@@ -34,7 +51,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>$version</string>
     <key>CFBundleVersion</key><string>$version</string>
-    <key>LSMinimumSystemVersion</key><string>13.0</string>
+    <key>LSMinimumSystemVersion</key><string>$MACOSX_DEPLOYMENT_TARGET</string>
     <key>LSApplicationCategoryType</key><string>public.app-category.education</string>
     <key>NSHighResolutionCapable</key><true/>
     <key>NSMicrophoneUsageDescription</key><string>Echoic records you repeating a sentence and scores it. Recordings stay on this computer.</string>
@@ -59,8 +76,8 @@ plutil -lint -s "$app"/Contents/Resources/*.lproj/InfoPlist.strings "$app/Conten
 codesign --force --sign - "$app"
 du -sh "$app"
 
-image=dist/echoic-macos-$(uname -m).dmg
-disk=dist/macos-disk
+image=dist/echoic-macos-$arch.dmg
+disk=dist/macos-$arch/disk
 rm -rf "$disk" "$image"
 mkdir -p "$disk"
 cp -R "$app" "$disk/"

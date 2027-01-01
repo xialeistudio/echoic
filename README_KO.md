@@ -21,6 +21,7 @@ Rust로 작성된 macOS 및 Windows용 네이티브 앱입니다. Docker, 서버
 | 시스템 | 파일 |
 |---|---|
 | macOS 13 이상, Apple 칩 | `echoic-macos-arm64.dmg` |
+| macOS 13.4 이상, Intel | `echoic-macos-x64.dmg` (실제 Intel Mac에서는 아직 테스트되지 않음) |
 | Windows, AVX2를 지원하는 Intel 또는 AMD | `echoic-windows-x64.zip` (실제 PC에서 아직 테스트되지 않음) |
 | Windows 11 ARM 버전 | `echoic-windows-arm64.zip` |
 

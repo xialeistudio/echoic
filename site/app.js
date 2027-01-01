@@ -53,18 +53,22 @@ sound.addEventListener("pause", () => state(false));
 // Offer the file for this computer; every file stays listed below.
 const get = document.getElementById("get");
 const here = (row, label) => {
+  for (const item of document.querySelectorAll(".files .here")) item.classList.remove("here");
   const item = document.getElementById("get-" + row);
   item.classList.add("here");
   get.textContent = label;
   get.href = item.querySelector("a").href;
 };
 const agent = navigator.userAgent;
+// Only some browsers tell the processor.
+const chip = (value, row, label) =>
+  navigator.userAgentData?.getHighEntropyValues(["architecture"]).then((v) => {
+    if (v.architecture === value) here(row, label);
+  }).catch(() => {});
 if (/Windows/.test(agent)) {
   here("x64", data.win);
-  navigator.userAgentData?.getHighEntropyValues(["architecture"]).then((v) => {
-    if (v.architecture === "arm") {
-      document.getElementById("get-x64").classList.remove("here");
-      here("arm", data.win);
-    }
-  }).catch(() => {});
-} else if (/Macintosh/.test(agent) && navigator.maxTouchPoints === 0) here("mac", data.mac);
+  chip("arm", "arm", data.win);
+} else if (/Macintosh/.test(agent) && navigator.maxTouchPoints === 0) {
+  here("mac", data.mac);
+  chip("x86", "intel", data.intel);
+}

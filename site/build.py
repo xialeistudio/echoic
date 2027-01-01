@@ -21,7 +21,7 @@ TEXT = {
         "title": "Echoic: English pronunciation practice for macOS and Windows",
         "h1": "English pronunciation practice, scored sound by sound",
         "lead": "Echoic plays a sentence, records you repeating it, and marks the sounds that need work. It is a free desktop app for macOS and Windows, and everything is processed on your computer.",
-        "get": "Download", "get_mac": "Download for macOS", "get_win": "Download for Windows", "source": "Source on GitHub",
+        "get": "Download", "get_mac": "Download for Apple silicon", "get_intel": "Download for Intel Mac", "get_win": "Download for Windows", "source": "Source on GitHub",
         "demo_label": "Example of a scored sentence", "original": "Original", "you": "You", "play": "Play original", "stop": "Stop",
         "accuracy": "Accuracy", "fluency": "Fluency", "complete": "Complete",
         "fine": "No sound in this word was marked wrong.", "in": "{s} in {w}", "pick": "Select a word to see its sounds.",
@@ -41,6 +41,7 @@ TEXT = {
         "private_p": "Recognition and scoring run locally, without an account or a server. Recordings are never uploaded. The app goes online to fetch lessons, to download two speech models (466 MB, once), and once a day to check for a new version, which can be turned off.",
         "download": "Download", "version": "Version",
         "rows": [("mac", "macOS 13 or later", "Apple silicon", "echoic-macos-arm64.dmg", "22 MB", "Not notarised by Apple. If it is blocked, open System Settings, Privacy & Security, and choose Open Anyway."),
+                 ("intel", "macOS 13.4 or later", "Intel", "echoic-macos-x64.dmg", "27 MB", "Not yet tested on a real Intel Mac. If it is blocked, allow it in the same way."),
                  ("x64", "Windows", "Intel or AMD with AVX2", "echoic-windows-x64.zip", "30 MB", "Not yet tested on a real PC. Unzip the folder and run Echoic.exe. If SmartScreen appears, choose More info, then Run anyway."),
                  ("arm", "Windows 11 on Arm", "", "echoic-windows-arm64.zip", "29 MB", "Unzip the folder and run Echoic.exe. SmartScreen may appear here too.")],
         "limits": "The desktop app teaches English only. The interface is in English, Chinese (Simplified and Traditional), Japanese and Korean.",
@@ -54,7 +55,7 @@ TEXT = {
         "title": "Echoic：macOS 和 Windows 英语跟读与发音评分",
         "h1": "<span>英语跟读练习，</span><span>逐个音评分</span>",
         "lead": "Echoic 播放一句原声，录下你的跟读，并标出需要改进的发音。这是一款免费的桌面应用，支持 macOS 和 Windows，所有处理都在本机完成。",
-        "get": "下载", "get_mac": "下载 macOS 版", "get_win": "下载 Windows 版", "source": "GitHub 源码",
+        "get": "下载", "get_mac": "下载 Apple 芯片版", "get_intel": "下载 Intel Mac 版", "get_win": "下载 Windows 版", "source": "GitHub 源码",
         "demo_label": "评分示例", "original": "原声", "you": "跟读", "play": "播放原声", "stop": "停止",
         "accuracy": "准确", "fluency": "流利", "complete": "完整",
         "fine": "这个单词没有需要改进的发音。", "in": "{w} 中的 {s}", "pick": "选择单词，查看每个音的得分。",
@@ -74,6 +75,7 @@ TEXT = {
         "private_p": "语音识别和评分都在本机运行，无需账号或服务器，录音不会上传。应用仅在以下情况联网：获取素材、首次下载两个语音模型（共 466 MB），以及每天检查一次新版本（可关闭）。",
         "download": "下载", "version": "版本",
         "rows": [("mac", "macOS 13 及以上", "Apple 芯片", "echoic-macos-arm64.dmg", "22 MB", "应用未经 Apple 公证。如果被拦截，请前往“系统设置 > 隐私与安全性”，选择“仍要打开”。"),
+                 ("intel", "macOS 13.4 及以上", "Intel 处理器", "echoic-macos-x64.dmg", "27 MB", "尚未在 Intel Mac 实机上测试。如果被拦截，处理方法同上。"),
                  ("x64", "Windows", "支持 AVX2 的 Intel 或 AMD 处理器", "echoic-windows-x64.zip", "30 MB", "尚未在实体电脑上测试。解压整个文件夹后运行 Echoic.exe；如果出现 SmartScreen 提示，请选择“更多信息 > 仍要运行”。"),
                  ("arm", "Windows 11 ARM 版", "", "echoic-windows-arm64.zip", "29 MB", "解压整个文件夹后运行 Echoic.exe，同样可能出现 SmartScreen 提示。")],
         "limits": "桌面版目前仅支持学习英语。界面语言包括简体中文、繁体中文、英语、日语和韩语。",
@@ -139,7 +141,7 @@ def page(key):
         f'<li id="get-{i}"><div><h3>{name}</h3><p>{cpu}</p></div><p class="note">{note}</p><a class="button quiet" href="{FILES}/{f}">{t["get"]}<small>{f.rsplit(".", 1)[1]}, {size}</small></a></li>'
         for i, name, cpu, f, size, note in t["rows"])
     links = "".join(f'<li><a href="{t["path"]}deploy/#{a}">{n}</a><span>{d}</span></li>' for n, a, d in t["web_links"])
-    data = json.dumps({"words": DEMO["words"], "tips": t["tips"], "fine": t["fine"], "in": t["in"], "play": t["play"], "stop": t["stop"], "mac": t["get_mac"], "win": t["get_win"], "files": FILES}, ensure_ascii=False).replace("<", "\\u003c")
+    data = json.dumps({"words": DEMO["words"], "tips": t["tips"], "fine": t["fine"], "in": t["in"], "play": t["play"], "stop": t["stop"], "mac": t["get_mac"], "intel": t["get_intel"], "win": t["get_win"], "files": FILES}, ensure_ascii=False).replace("<", "\\u003c")
     main = f"""<div class="intro"><h1>{t['h1']}</h1><div><p>{t['lead']}</p><p class="actions"><a class="button" id="get" href="#download">{t['get']}</a><a href="{REPO}">{t['source']}</a></p></div></div>
 {demo(t)}
 <section class="how"><h2>{t['how']}</h2><ol>{steps}</ol></section>

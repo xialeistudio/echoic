@@ -27,14 +27,26 @@ pub struct ModelFile {
     sha256: &'static str,
 }
 
+#[cfg(not(all(target_os = "macos", target_arch = "x86_64")))]
+const SOUNDS: ModelFile = ModelFile {
+    name: "model_int8.onnx",
+    path: "onnx-community/wav2vec2-lv-60-espeak-cv-ft-ONNX/resolve/main/onnx/model_int8.onnx",
+    size: 317_712_780,
+    sha256: "74174710e34035bbb7f611601d016c32fc575de7a6f53b1078107dc10a84e7ae",
+};
+
+/// The last ONNX Runtime for Intel Macs cannot run convolutions with signed weights.
+#[cfg(all(target_os = "macos", target_arch = "x86_64"))]
+const SOUNDS: ModelFile = ModelFile {
+    name: "model_uint8.onnx",
+    path: "onnx-community/wav2vec2-lv-60-espeak-cv-ft-ONNX/resolve/main/onnx/model_uint8.onnx",
+    size: 317_712_852,
+    sha256: "3d1479b5c70836645a4310902479f7f7e8bbc8c16c58745d918804f4f6f9d120",
+};
+
 /// Listens to a recording and judges every sound.
 pub const SCORING: [ModelFile; 2] = [
-    ModelFile {
-        name: "model_int8.onnx",
-        path: "onnx-community/wav2vec2-lv-60-espeak-cv-ft-ONNX/resolve/main/onnx/model_int8.onnx",
-        size: 317_712_780,
-        sha256: "74174710e34035bbb7f611601d016c32fc575de7a6f53b1078107dc10a84e7ae",
-    },
+    SOUNDS,
     ModelFile {
         name: "vocab.json",
         path: "onnx-community/wav2vec2-lv-60-espeak-cv-ft-ONNX/resolve/main/vocab.json",

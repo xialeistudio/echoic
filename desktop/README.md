@@ -1,6 +1,6 @@
 # Echoic for the desktop
 
-[Download](https://github.com/xialeistudio/echoic/releases) for macOS (Apple silicon) and Windows.
+[Download](https://github.com/xialeistudio/echoic/releases) for macOS and Windows.
 
 ![Practising a sentence](./docs/practice-en.png)
 
@@ -15,10 +15,10 @@ Written in Rust with [GPUI](https://gpui.rs); there is no web view.
 
 ```bash
 cargo run                    # development
-scripts/bundle-macos.sh      # dist/Echoic.app and a disk image; needs librsvg for the icon
+scripts/bundle-macos.sh      # dist/macos-arm64/Echoic.app and a disk image; needs librsvg for the icon
 ```
 
-macOS only grants the microphone to an app bundle, so record with `dist/Echoic.app`.
+macOS only grants the microphone to an app bundle, so record with that one.
 
 The first start leads through downloading the two models (318 MB for scoring, 148 MB for recognising
 speech), testing the microphone and a short built-in lesson. The models can also be fetched by hand
@@ -33,7 +33,7 @@ The texts are in `assets/locales`, one file per language with the same keys. `{n
 ## Releases
 
 The app looks for releases tagged `desktop-v1.2.3`; other tags belong to the web version. The number
-is the `version` in `Cargo.toml`. A release carries the disk image and the two Windows archives.
+is the `version` in `Cargo.toml`. A release carries two disk images and two Windows archives.
 
 ## Check
 
@@ -51,6 +51,18 @@ ECHOIC_DATA=<dir> ECHOIC_FAKE_MIC=<wav> cargo run --example shots -- <out> [widt
 3. Forced alignment finds where each sound is; its average probability becomes the score.
 4. A sound far below normal is marked wrong. On 500 people-labelled sentences from speechocean762 this
    finds 83% of wrong words and wrongly flags 17% of good ones.
+
+## Building for Intel Macs
+
+```sh
+rustup target add x86_64-apple-darwin
+scripts/bundle-macos.sh x64   # dist/echoic-macos-x64.dmg
+source scripts/intel-mac.sh && cargo test --lib --target x86_64-apple-darwin   # under Rosetta
+```
+
+The ort crate has no ONNX Runtime for Intel Macs, so the script downloads 1.23.2, the last version
+Microsoft built for them. It cannot run the scoring model the other builds use; the app downloads
+`model_uint8.onnx` from the same place instead.
 
 ## Building for Windows on a Mac
 

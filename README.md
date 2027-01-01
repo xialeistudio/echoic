@@ -21,6 +21,7 @@ A native app for macOS and Windows, written in Rust. No Docker, no server, no ac
 | System | File |
 |---|---|
 | macOS 13 or later, Apple silicon | `echoic-macos-arm64.dmg` |
+| macOS 13.4 or later, Intel | `echoic-macos-x64.dmg` (not yet tested on a real Intel Mac) |
 | Windows, Intel or AMD with AVX2 | `echoic-windows-x64.zip` (not yet tested on a real PC) |
 | Windows 11 on Arm | `echoic-windows-arm64.zip` |
 

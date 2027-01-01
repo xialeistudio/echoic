@@ -21,6 +21,7 @@ Rust で書かれた macOS・Windows 用のネイティブアプリです。Dock
 | システム | ファイル |
 |---|---|
 | macOS 13 以降、Apple シリコン | `echoic-macos-arm64.dmg` |
+| macOS 13.4 以降、Intel | `echoic-macos-x64.dmg`（Intel Mac の実機では未検証） |
 | Windows、AVX2 対応の Intel / AMD | `echoic-windows-x64.zip`（実機では未検証） |
 | Windows 11 on Arm | `echoic-windows-arm64.zip` |
 

@@ -7,6 +7,11 @@ All notable changes to this project will be documented in this file.
 ### Added
 - **Self-hosting setup** — `docker-compose.selfhost.yml` puts Caddy in front of Echoic, with HTTPS and a password, and does not publish port 8000. The README now says which setup suits which use
 
+## [Desktop 0.1.3] - 2027-01-01
+
+### Added
+- **Build for Intel Macs** with macOS 13.4 or later. It is a separate download and uses an unsigned variant of the scoring model; a word's score differs from the other builds by about 3 points on average, without getting worse at telling good words from wrong ones. Tested under Rosetta only, not yet on a real Intel Mac
+
 ## [Desktop 0.1.2] - 2027-01-01
 
 ### Security

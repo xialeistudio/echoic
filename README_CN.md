@@ -21,6 +21,7 @@ macOS 和 Windows 原生应用，使用 Rust 编写。无需 Docker、服务器�
 | 系统 | 文件 |
 |---|---|
 | macOS 13 及以上，Apple 芯片 | `echoic-macos-arm64.dmg` |
+| macOS 13.4 及以上，Intel 处理器 | `echoic-macos-x64.dmg`（尚未在 Intel Mac 实机上测试） |
 | Windows，支持 AVX2 的 Intel 或 AMD 处理器 | `echoic-windows-x64.zip`（尚未在实体电脑上测试） |
 | Windows 11 ARM 版 | `echoic-windows-arm64.zip` |
 
