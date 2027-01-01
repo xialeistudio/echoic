@@ -41,8 +41,8 @@ TEXT = {
         "private_p": "Recognition and scoring run locally, without an account or a server. Recordings are never uploaded. The app goes online to fetch lessons, to download two speech models (466 MB, once), and once a day to check for a new version, which can be turned off.",
         "download": "Download", "version": "Version",
         "rows": [("mac", "macOS 13 or later", "Apple silicon", "echoic-macos-arm64.dmg", "22 MB", "Not notarised by Apple. If it is blocked, open System Settings, Privacy & Security, and choose Open Anyway."),
-                 ("intel", "macOS 13.4 or later", "Intel", "echoic-macos-x64.dmg", "27 MB", "Not yet tested on a real Intel Mac. If it is blocked, allow it in the same way."),
-                 ("x64", "Windows", "Intel or AMD with AVX2", "echoic-windows-x64.zip", "30 MB", "Not yet tested on a real PC. Unzip the folder and run Echoic.exe. If SmartScreen appears, choose More info, then Run anyway."),
+                 ("intel", "macOS 13.4 or later", "Intel", "echoic-macos-x64.dmg", "27 MB", "If it is blocked, allow it in the same way."),
+                 ("x64", "Windows", "Intel or AMD with AVX2", "echoic-windows-x64.zip", "30 MB", "Unzip the folder and run Echoic.exe. If SmartScreen appears, choose More info, then Run anyway."),
                  ("arm", "Windows 11 on Arm", "", "echoic-windows-arm64.zip", "29 MB", "Unzip the folder and run Echoic.exe. SmartScreen may appear here too.")],
         "limits": "The desktop app teaches English only. The interface is in English, Chinese (Simplified and Traditional), Japanese and Korean.",
         "web": "Web version",
@@ -59,7 +59,8 @@ TEXT = {
         "demo_label": "评分示例", "original": "原声", "you": "跟读", "play": "播放原声", "stop": "停止",
         "accuracy": "准确", "fluency": "流利", "complete": "完整",
         "fine": "这个单词没有需要改进的发音。", "in": "{w} 中的 {s}", "pick": "选择单词，查看每个音的得分。",
-        "tips": {"oʊ": "嘴唇由大圆收到小圆，别读成单个「欧」", "ɔːɹ": "先收圆嘴唇，结尾舌头往后卷"},
+        "symbols": {"oʊ": "əʊ", "ɔːɹ": "ɔːr"},
+        "tips": {"əʊ": "嘴唇由大圆收到小圆，别读成单个「欧」", "ɔːr": "先收圆嘴唇，结尾舌头往后卷"},
         "credit": "例句和音频来自 VOA Learning English。评分由 Echoic 给出，跟读部分为合成语音。",
         "how": "一句话的练习过程",
         "steps": [("听原声", "支持原速、慢速和循环播放。"),
@@ -75,8 +76,8 @@ TEXT = {
         "private_p": "语音识别和评分都在本机运行，无需账号或服务器，录音不会上传。应用仅在以下情况联网：获取素材、首次下载两个语音模型（共 466 MB），以及每天检查一次新版本（可关闭）。",
         "download": "下载", "version": "版本",
         "rows": [("mac", "macOS 13 及以上", "Apple 芯片", "echoic-macos-arm64.dmg", "22 MB", "应用未经 Apple 公证。如果被拦截，请前往“系统设置 > 隐私与安全性”，选择“仍要打开”。"),
-                 ("intel", "macOS 13.4 及以上", "Intel 处理器", "echoic-macos-x64.dmg", "27 MB", "尚未在 Intel Mac 实机上测试。如果被拦截，处理方法同上。"),
-                 ("x64", "Windows", "支持 AVX2 的 Intel 或 AMD 处理器", "echoic-windows-x64.zip", "30 MB", "尚未在实体电脑上测试。解压整个文件夹后运行 Echoic.exe；如果出现 SmartScreen 提示，请选择“更多信息 > 仍要运行”。"),
+                 ("intel", "macOS 13.4 及以上", "Intel 处理器", "echoic-macos-x64.dmg", "27 MB", "如果被拦截，处理方法同上。"),
+                 ("x64", "Windows", "支持 AVX2 的 Intel 或 AMD 处理器", "echoic-windows-x64.zip", "30 MB", "解压整个文件夹后运行 Echoic.exe；如果出现 SmartScreen 提示，请选择“更多信息 > 仍要运行”。"),
                  ("arm", "Windows 11 ARM 版", "", "echoic-windows-arm64.zip", "29 MB", "解压整个文件夹后运行 Echoic.exe，同样可能出现 SmartScreen 提示。")],
         "limits": "桌面版目前仅支持学习英语。界面语言包括简体中文、繁体中文、英语、日语和韩语。",
         "web": "网页版",
@@ -107,6 +108,16 @@ def radar():
     return f'<svg viewBox="0 0 140 110" aria-hidden="true"><polygon class="net" points="{points((100,) * 3)}"/><polygon class="net" points="{points((50,) * 3)}"/><polygon class="area" points="{points(v)}"/></svg>'
 
 
+# The sound before which the stress mark goes.
+STRESS = {"opponents": 1, "easily": 0}
+
+
+def spoken(t):
+    """The sample's words with the phonetic symbols that the readers of a page know."""
+    known = lambda s: t.get("symbols", {}).get(s, s)
+    return [{**w, "bad": known(w["bad"]), "p": [[known(s), n] for s, n in w["p"]]} for w in DEMO["words"]]
+
+
 def demo(t):
     words = []
     for i, w in enumerate(DEMO["words"]):
@@ -116,8 +127,8 @@ def demo(t):
             inner = f"{a}<em>{b}</em>{c}"
         words.append(f'<button type="button" data-w="{i}">{inner}</button>')
     labels = "".join(
-        f'<span class="{"bad" if w["bad"] else ""}" data-w="{i}" style="left:{(w["a"] + w["b"]) * 50:.1f}%"><b>{w["s"]}</b><i>{"".join(f"<u>{p[0]}</u>" if p[0] == w["bad"] else p[0] for p in w["p"])}</i></span>'
-        for i, w in enumerate(DEMO["words"]))
+        f'<span class="{"bad" if w["bad"] else ""}" data-w="{i}" style="left:{(w["a"] + w["b"]) * 50:.1f}%"><b>{w["s"]}</b><i>{"".join(("ˈ" if STRESS.get(w["t"]) == n else "") + (f"<u>{p[0]}</u>" if p[0] == w["bad"] else p[0]) for n, p in enumerate(w["p"]))}</i></span>'
+        for i, w in enumerate(spoken(t)))
     return f"""<section class="screen" id="demo" aria-label="{t['demo_label']}">
 <p class="sentence" lang="en">{' '.join(words)}</p>
 <div class="tracks">
@@ -141,7 +152,7 @@ def page(key):
         f'<li id="get-{i}"><div><h3>{name}</h3><p>{cpu}</p></div><p class="note">{note}</p><a class="button quiet" href="{FILES}/{f}">{t["get"]}<small>{f.rsplit(".", 1)[1]}, {size}</small></a></li>'
         for i, name, cpu, f, size, note in t["rows"])
     links = "".join(f'<li><a href="{t["path"]}deploy/#{a}">{n}</a><span>{d}</span></li>' for n, a, d in t["web_links"])
-    data = json.dumps({"words": DEMO["words"], "tips": t["tips"], "fine": t["fine"], "in": t["in"], "play": t["play"], "stop": t["stop"], "mac": t["get_mac"], "intel": t["get_intel"], "win": t["get_win"], "files": FILES}, ensure_ascii=False).replace("<", "\\u003c")
+    data = json.dumps({"words": spoken(t), "tips": t["tips"], "fine": t["fine"], "in": t["in"], "play": t["play"], "stop": t["stop"], "mac": t["get_mac"], "intel": t["get_intel"], "win": t["get_win"], "files": FILES}, ensure_ascii=False).replace("<", "\\u003c")
     main = f"""<div class="intro"><h1>{t['h1']}</h1><div><p>{t['lead']}</p><p class="actions"><a class="button" id="get" href="#download">{t['get']}</a><a href="{REPO}">{t['source']}</a></p></div></div>
 {demo(t)}
 <section class="how"><h2>{t['how']}</h2><ol>{steps}</ol></section>
