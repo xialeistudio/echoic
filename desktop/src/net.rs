@@ -14,7 +14,7 @@ use ureq::{
     tls::{RootCerts, TlsConfig, TlsProvider},
 };
 
-use crate::tr;
+use crate::{proxy, tr};
 
 /// Far more than any episode.
 const LIMIT: u64 = 1 << 30;
@@ -23,6 +23,7 @@ fn agent() -> Agent {
     Agent::config_builder()
         // Also refuses to be redirected to an address without encryption.
         .https_only(true)
+        .proxy(proxy::current())
         .tls_config(
             TlsConfig::builder()
                 .provider(TlsProvider::NativeTls)

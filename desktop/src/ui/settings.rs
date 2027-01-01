@@ -15,7 +15,12 @@ use super::{
     look::{self, Appearance},
     style::*,
 };
-use crate::{engine::Engine, i18n, reminder, sound, tr};
+use crate::{
+    engine::Engine,
+    i18n,
+    phonetics::{self, Style},
+    reminder, sound, tr,
+};
 
 const SPEEDS: [f64; 4] = [0.6, 0.7, 0.75, 0.85];
 
@@ -100,6 +105,22 @@ impl Shell {
                         }),
                     )
                 }));
+        let symbols = div()
+            .flex_none()
+            .flex()
+            .gap(px(6.))
+            .children(Style::ALL.map(|(value, key, name)| {
+                chip(
+                    key,
+                    tr!(name),
+                    phonetics::style() == value,
+                    cx.listener(move |s, _, _, cx| {
+                        phonetics::choose(Some(key));
+                        s.save("phonetics", key);
+                        cx.notify();
+                    }),
+                )
+            }));
         let goals = div().flex().gap(px(6.)).children(GOALS.map(|goal| {
             chip(
                 ("goal", goal),
@@ -225,6 +246,11 @@ impl Shell {
                 tr!("settings.cjk_font"),
                 tr!("settings.cjk_font_hint"),
                 self.font_list(1),
+            ))
+            .child(row(
+                tr!("settings.phonetics"),
+                tr!("settings.phonetics_hint"),
+                symbols,
             ))
             .child(heading(tr!("settings.models")).mt(px(26.)).mb(px(10.)))
             .child(row(

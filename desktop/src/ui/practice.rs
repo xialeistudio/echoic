@@ -14,7 +14,7 @@ use gpui::{
 use super::{Page, Shell, drill::Drill, style::*};
 use crate::{
     audio::{self, LESSON_RATE, Speech},
-    drill,
+    drill, phonetics,
     score::{Report, split_words},
     sound::{Playback, Recording},
     spelling,
@@ -922,7 +922,7 @@ impl Shell {
     fn position_bar(&self, p: &Practice, cx: &mut Context<Self>) -> Div {
         let (place, count) = p.place();
         let title = match &p.drill {
-            Some(drill) => tr!("drill.title", sound = drill.sound),
+            Some(drill) => tr!("drill.title", sound = phonetics::symbol(&drill.sound)),
             None => p.lesson.title.clone(),
         };
         // Places in a set would no longer fit after a split or merge.
@@ -1111,12 +1111,10 @@ impl Shell {
             let mut text = StyledText::new(phones.clone());
             if let (true, Some(word)) = (bad, scored) {
                 // Take the label from the report: it may be another accepted pronunciation.
-                let joined: String = word.sounds.iter().map(|s| s.sound.as_str()).collect();
+                let (joined, places) = self.scored_phones(word);
                 let weakest = word.weak_sound().unwrap_or(0);
-                let start: usize = word.sounds[..weakest].iter().map(|s| s.sound.len()).sum();
-                let end = start + word.sounds[weakest].sound.len();
                 text = StyledText::new(joined).with_highlights([(
-                    start..end,
+                    places[weakest].clone(),
                     HighlightStyle {
                         color: Some(c(t().wrong)),
                         font_weight: Some(BOLD),
@@ -1492,7 +1490,7 @@ pub fn sound_tile(sound: &str, size: f32) -> Div {
         .flex()
         .items_center()
         .justify_center()
-        .child(sound.to_owned())
+        .child(phonetics::symbol(sound).to_owned())
 }
 
 #[cfg(test)]

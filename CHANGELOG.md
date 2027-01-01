@@ -7,6 +7,14 @@ All notable changes to this project will be documented in this file.
 ### Added
 - **Self-hosting setup** — `docker-compose.selfhost.yml` puts Caddy in front of Echoic, with HTTPS and a password, and does not publish port 8000. The README now says which setup suits which use
 
+## [Desktop 0.1.4] - 2027-01-01
+
+### Added
+- **Textbook phonetic symbols** — the symbols taught in Chinese schools, such as /nəʊ/ for *know*, are the default when the interface is in Simplified Chinese; Settings switches between them and American IPA. Scores are not affected
+- Stress marks in words of more than one syllable
+- Downloads use the proxy set in the system's network settings; before, only the `HTTPS_PROXY` variable worked
+- macOS: the Echoic menu now has About, Check for Updates, Settings (⌘,) and the usual Hide entries
+
 ## [Desktop 0.1.3] - 2027-01-01
 
 ### Added

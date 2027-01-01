@@ -55,6 +55,9 @@ cat > "$app/Contents/Info.plist" <<PLIST
     <key>LSApplicationCategoryType</key><string>public.app-category.education</string>
     <key>NSHighResolutionCapable</key><true/>
     <key>NSMicrophoneUsageDescription</key><string>Echoic records you repeating a sentence and scores it. Recordings stay on this computer.</string>
+    <key>CFBundleLocalizations</key>
+    <array><string>en</string><string>zh-Hans</string><string>zh-Hant</string><string>ja</string><string>ko</string></array>
+    <key>NSHumanReadableCopyright</key><string>© 2026 xialeistudio, MIT License</string>
     <key>CFBundleDevelopmentRegion</key><string>en</string>
 </dict>
 </plist>

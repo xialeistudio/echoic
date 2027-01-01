@@ -7,6 +7,8 @@ use std::collections::HashMap;
 pub struct Sound {
     pub label: String,
     pub accepted: Vec<&'static str>,
+    /// A vowel with the word's main stress.
+    pub stressed: bool,
 }
 
 pub struct Lexicon {
@@ -76,6 +78,7 @@ fn to_sounds(phones: &[String], lenient: bool) -> Vec<Sound> {
         let after = phones.get(i + 2).map(String::as_str);
         let base = phone.trim_end_matches(['0', '1', '2']);
         let unstressed = phone.ends_with('0');
+        let stressed = phone.ends_with('1');
 
         // The model hears vowel + r as one sound, unless the r starts the next syllable.
         if next == Some("R") && !after.is_some_and(is_vowel) {
@@ -88,7 +91,7 @@ fn to_sounds(phones: &[String], lenient: bool) -> Vec<Sound> {
                 _ => None,
             };
             if let Some(accepted) = merged {
-                sounds.push(sound(accepted, lenient));
+                sounds.push(sound(accepted, lenient, stressed));
                 i += 2;
                 continue;
             }
@@ -146,17 +149,18 @@ fn to_sounds(phones: &[String], lenient: bool) -> Vec<Sound> {
             _ => &[],
         };
         if !accepted.is_empty() {
-            sounds.push(sound(accepted, lenient));
+            sounds.push(sound(accepted, lenient, stressed));
         }
         i += 1;
     }
     sounds
 }
 
-fn sound(accepted: &[&'static str], lenient: bool) -> Sound {
+fn sound(accepted: &[&'static str], lenient: bool, stressed: bool) -> Sound {
     Sound {
         label: accepted[0].to_owned(),
         accepted: accepted[..if lenient { accepted.len() } else { 1 }].to_vec(),
+        stressed,
     }
 }
 

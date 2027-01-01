@@ -8,6 +8,7 @@ mod home;
 mod lessons;
 mod licences;
 pub mod look;
+mod menu;
 mod microphone;
 mod practice;
 mod settings;
@@ -25,8 +26,8 @@ use std::{
 use anyhow::{Context as _, Result};
 use chrono::{Local, NaiveDate};
 use gpui::{
-    AnyElement, App, Context, Entity, FocusHandle, IntoElement, KeyBinding, Menu, MenuItem, Render,
-    SharedString, Window, WindowControlArea, actions, div, prelude::*, px, rgb,
+    AnyElement, App, Context, Entity, FocusHandle, IntoElement, KeyBinding, Render, SharedString,
+    Window, WindowControlArea, actions, div, prelude::*, px, rgb,
 };
 use gpui_component::{
     input::{InputEvent, InputState},
@@ -44,7 +45,9 @@ use crate::{
     i18n,
     lexicon::Lexicon,
     net::{self, Progress},
-    reminder, sound,
+    phonetics, reminder,
+    score::WordScore,
+    sound,
     store::{LOCAL, Lesson, Stats, Store},
     tr,
     update::{self, Release},
@@ -60,8 +63,7 @@ actions!(
         ToggleLoop,
         Previous,
         Next,
-        Leave,
-        Quit
+        Leave
     ]
 );
 
@@ -215,17 +217,8 @@ pub fn init(cx: &mut App) -> Result<()> {
         KeyBinding::new("right", Next, on),
         KeyBinding::new("escape", Leave, on),
         KeyBinding::new("escape", Leave, Some("Editing")),
-        KeyBinding::new(
-            if cfg!(target_os = "macos") {
-                "cmd-q"
-            } else {
-                "ctrl-q"
-            },
-            Quit,
-            None,
-        ),
     ]);
-    cx.on_action(|_: &Quit, cx| cx.quit());
+    menu::init(cx);
     Ok(())
 }
 
@@ -272,11 +265,6 @@ fn window_controls(maximized: bool) -> gpui::Div {
         }))
 }
 
-/// The menu bar, in the current language.
-pub fn set_menus(cx: &mut App) {
-    cx.set_menus([Menu::new("Echoic").items([MenuItem::action(tr!("app.quit"), Quit)])]);
-}
-
 impl Shell {
     pub fn new(store: Store, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let engine = Engine::new(store.path("models"));
@@ -293,6 +281,7 @@ impl Shell {
             })
             .detach();
         }
+        phonetics::choose(store.setting("phonetics").as_deref());
         sound::choose_microphone(&store.setting("microphone").unwrap_or_default());
         let focus = cx.focus_handle();
         focus.focus(window, cx);
@@ -366,7 +355,8 @@ impl Shell {
         })
         .detach();
         shell.reload();
-        set_menus(cx);
+        menu::show(cx);
+        Self::listen_to_menus(cx);
         let new = shell.lessons.is_empty() && shell.stats.total.count == 0;
         if new && shell.store.setting("welcomed").is_none() {
             shell.page = Page::Welcome;
@@ -425,7 +415,7 @@ impl Shell {
         ] {
             input.update(cx, |input, cx| input.set_placeholder(text, window, cx));
         }
-        set_menus(cx);
+        menu::show(cx);
         self.plan_reminders(cx);
         cx.notify();
     }
@@ -467,6 +457,14 @@ impl Shell {
                         Update::Failed
                     }
                 };
+                // Asked for in the menu, where the answer has no other place to show.
+                if this.notice.as_deref() == Some(tr!("update.checking")) {
+                    this.notice = Some(match &this.update {
+                        Update::Available(r) => tr!("update.available", version = r.version).into(),
+                        Update::Latest => tr!("update.latest").into(),
+                        _ => tr!("update.failed").into(),
+                    });
+                }
                 cx.notify();
             });
         })
@@ -524,8 +522,28 @@ impl Shell {
             .word(word.trim_matches(|c: char| !c.is_alphanumeric()))
             .into_iter()
             .next()
-            .map(|sounds| sounds.into_iter().map(|s| s.label).collect())
+            .map(|sounds| {
+                let labels: Vec<&str> = sounds.iter().map(|s| s.label.as_str()).collect();
+                phonetics::word(&labels, phonetics::stress(&sounds)).0
+            })
             .unwrap_or_default()
+    }
+
+    /// The same for the pronunciation that was scored, with the place of each sound in it.
+    pub fn scored_phones(&self, word: &WordScore) -> (String, Vec<std::ops::Range<usize>>) {
+        let labels: Vec<&str> = word.sounds.iter().map(|s| s.sound.as_str()).collect();
+        let stress = self
+            .lexicon
+            .word(word.text.trim_matches(|c: char| !c.is_alphanumeric()))
+            .iter()
+            .find(|sounds| {
+                sounds
+                    .iter()
+                    .map(|s| s.label.as_str())
+                    .eq(labels.iter().copied())
+            })
+            .and_then(|sounds| phonetics::stress(sounds));
+        phonetics::word(&labels, stress)
     }
 
     pub fn load_feed(&mut self, refresh: bool, cx: &mut Context<Self>) {

@@ -10,6 +10,8 @@ pub mod i18n;
 pub mod lexicon;
 pub mod model;
 pub mod net;
+pub mod phonetics;
+pub mod proxy;
 pub mod reminder;
 pub mod sample;
 pub mod score;

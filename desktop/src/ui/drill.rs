@@ -6,7 +6,7 @@ use chrono::{Datelike, Days, Local};
 use gpui::Context;
 
 use super::{Page, Practice, Shell};
-use crate::{drill, score::Report, tr};
+use crate::{drill, phonetics, score::Report, tr};
 
 /// The set of sentences being practised.
 pub struct Drill {
@@ -27,7 +27,7 @@ impl Shell {
         let first = set.first().copied();
         let lesson = first.and_then(|(id, _)| self.lessons.iter().find(|l| l.id == id));
         let (Some((_, index)), Some(lesson)) = (first, lesson) else {
-            self.notice = Some(tr!("drill.none", sound = sound).into());
+            self.notice = Some(tr!("drill.none", sound = phonetics::symbol(sound)).into());
             return cx.notify();
         };
         let mut practice = Practice::new(lesson.clone(), index);
@@ -87,7 +87,7 @@ impl Shell {
         };
         Some(tr!(
             "drill.done",
-            sound = sound,
+            sound = phonetics::symbol(&sound),
             n = right,
             total = total,
             when = when
