@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Desktop 0.1.0] - 2027-01-01
+
+First release of the desktop app, tagged `desktop-v0.1.0`. The web version is unchanged.
+
+### Added
+- **Desktop app for macOS and Windows** in `desktop/`, written in Rust with GPUI; recognition and scoring run on the computer, without Docker, a server or an account. English lessons only
+- Sentence practice with scores per word and sound, hints for the sounds to work on, and drills for one sound across lessons
+- Lessons from VOA and BBC Learning English, or from your own audio files
+- Daily goal, streak, practice calendar; light and dark appearance; interface in five languages
+
 ## [1.7.0] - 2026-05-19
 
 ### Added

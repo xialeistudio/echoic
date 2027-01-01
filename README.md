@@ -10,6 +10,28 @@
 
 ---
 
+## Desktop App
+
+![Echoic for the desktop](./desktop/docs/practice-en.png)
+
+A native app for macOS and Windows, written in Rust. No Docker, no server, no account: recognition and scoring run on your computer, and recordings never leave it. It teaches **English only** for now; for other languages, oral practice and AI analysis, use the web version below.
+
+**[Download](https://github.com/xialeistudio/echoic/releases)**
+
+| System | File |
+|---|---|
+| macOS 13 or later, Apple silicon | `echoic-macos-arm64.dmg` |
+| Windows, Intel or AMD with AVX2 | `echoic-windows-x64.zip` (not yet tested on a real PC) |
+| Windows 11 on Arm | `echoic-windows-arm64.zip` |
+
+- **First start** — downloads two models, 466 MB in total. After that only new lessons need the internet.
+- **macOS** — the app is not notarised by Apple. If it is blocked, go to System Settings → Privacy & Security and choose *Open Anyway*.
+- **Windows** — unzip the whole folder and run `Echoic.exe`. If SmartScreen appears, choose *More info* → *Run anyway*.
+
+Source and build instructions: [desktop/](./desktop/README.md)
+
+The rest of this page is about the web version.
+
 ## Features
 
 - **Oral Practice** — AI-driven speaking drills in three modes:

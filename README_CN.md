@@ -10,6 +10,28 @@
 
 ---
 
+## 桌面版
+
+![Echoic 桌面版](./desktop/docs/practice-zh.png)
+
+macOS 和 Windows 原生应用，使用 Rust 编写。无需 Docker、服务器或账号，语音识别和评分都在本机完成，录音不会上传。目前**仅支持学习英语**；其他语言、口语练习和 AI 句子分析请使用下文的网页版。
+
+**[下载](https://github.com/xialeistudio/echoic/releases)**
+
+| 系统 | 文件 |
+|---|---|
+| macOS 13 及以上，Apple 芯片 | `echoic-macos-arm64.dmg` |
+| Windows，支持 AVX2 的 Intel 或 AMD 处理器 | `echoic-windows-x64.zip`（尚未在实体电脑上测试） |
+| Windows 11 ARM 版 | `echoic-windows-arm64.zip` |
+
+- **首次启动** — 需要下载两个模型，共 466 MB。之后仅在获取新素材时需要联网。
+- **macOS** — 应用未经 Apple 公证。如果被拦截，请前往“系统设置 → 隐私与安全性”，选择“仍要打开”。
+- **Windows** — 解压整个文件夹后运行 `Echoic.exe`。如果出现 SmartScreen 提示，请选择“更多信息 → 仍要运行”。
+
+源码与构建说明：[desktop/](./desktop/README.md)
+
+以下内容均针对网页版。
+
 ## 功能特性
 
 - **口语练习** — AI 驱动的口语训练，三种模式：

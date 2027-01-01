@@ -10,6 +10,28 @@
 
 ---
 
+## Application de bureau
+
+![Echoic pour ordinateur](./desktop/docs/practice-en.png)
+
+Une application native pour macOS et Windows, écrite en Rust. Ni Docker, ni serveur, ni compte : la reconnaissance et la notation se font sur votre ordinateur, et vos enregistrements n'en sortent jamais. Elle n'enseigne pour l'instant que **l'anglais** ; pour les autres langues et l'analyse par IA, utilisez la version web ci-dessous.
+
+**[Télécharger](https://github.com/xialeistudio/echoic/releases)**
+
+| Système | Fichier |
+|---|---|
+| macOS 13 ou ultérieur, puce Apple | `echoic-macos-arm64.dmg` |
+| Windows, Intel ou AMD avec AVX2 | `echoic-windows-x64.zip` (pas encore testé sur un vrai PC) |
+| Windows 11 sur Arm | `echoic-windows-arm64.zip` |
+
+- **Premier lancement** — télécharge deux modèles, 466 Mo au total. Ensuite, seules les nouvelles leçons nécessitent Internet.
+- **macOS** — l'application n'est pas notariée par Apple. Si elle est bloquée, ouvrez Réglages Système → Confidentialité et sécurité, puis choisissez « Ouvrir quand même ».
+- **Windows** — décompressez tout le dossier et lancez `Echoic.exe`. Si SmartScreen apparaît, choisissez « Informations complémentaires » → « Exécuter quand même ».
+
+Code source et compilation : [desktop/](./desktop/README.md)
+
+La suite de cette page concerne la version web.
+
 ## Fonctionnalités
 
 - **Galerie de contenu** — Parcourez et importez des épisodes sélectionnés de VOA Learning English et BBC Learning English

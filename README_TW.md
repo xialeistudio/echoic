@@ -10,6 +10,28 @@
 
 ---
 
+## 桌面版
+
+![Echoic 桌面版](./desktop/docs/practice-zh.png)
+
+macOS 與 Windows 原生應用程式，以 Rust 編寫。無需 Docker、伺服器或帳號，語音辨識與評分都在本機完成，錄音不會上傳。目前**僅支援學習英語**；其他語言與 AI 句子分析請使用下文的網頁版。
+
+**[下載](https://github.com/xialeistudio/echoic/releases)**
+
+| 系統 | 檔案 |
+|---|---|
+| macOS 13 以上，Apple 晶片 | `echoic-macos-arm64.dmg` |
+| Windows，支援 AVX2 的 Intel 或 AMD 處理器 | `echoic-windows-x64.zip`（尚未在實體電腦上測試） |
+| Windows 11 ARM 版 | `echoic-windows-arm64.zip` |
+
+- **首次啟動** — 需要下載兩個模型，共 466 MB。之後僅在取得新素材時需要連線。
+- **macOS** — 應用程式未經 Apple 公證。若遭阻擋，請前往「系統設定 → 隱私權與安全性」，選擇「強制打開」。
+- **Windows** — 解壓縮整個資料夾後執行 `Echoic.exe`。若出現 SmartScreen 提示，請選擇「其他資訊 → 仍要執行」。
+
+原始碼與建置說明：[desktop/](./desktop/README.md)
+
+以下內容均針對網頁版。
+
 ## 功能特色
 
 - **內容廣場** — 瀏覽並匯入 VOA Learning English、BBC Learning English 精選節目

@@ -10,6 +10,28 @@
 
 ---
 
+## デスクトップ版
+
+![Echoic デスクトップ版](./desktop/docs/practice-en.png)
+
+Rust で書かれた macOS・Windows 用のネイティブアプリです。Docker もサーバーもアカウントも不要で、音声認識と採点はパソコン上で行われ、録音が外部に送信されることはありません。現在の学習言語は**英語のみ**です。その他の言語と AI による文の分析には、以下の Web 版をご利用ください。
+
+**[ダウンロード](https://github.com/xialeistudio/echoic/releases)**
+
+| システム | ファイル |
+|---|---|
+| macOS 13 以降、Apple シリコン | `echoic-macos-arm64.dmg` |
+| Windows、AVX2 対応の Intel / AMD | `echoic-windows-x64.zip`（実機では未検証） |
+| Windows 11 on Arm | `echoic-windows-arm64.zip` |
+
+- **初回起動** — 2 つのモデル（合計 466 MB）をダウンロードします。以降、通信が必要なのは新しい教材の取得時のみです。
+- **macOS** — Apple の公証を受けていません。ブロックされた場合は「システム設定 → プライバシーとセキュリティ」で「このまま開く」を選択してください。
+- **Windows** — フォルダー全体を展開して `Echoic.exe` を実行します。SmartScreen が表示された場合は「詳細情報 → 実行」を選択してください。
+
+ソースコードとビルド手順：[desktop/](./desktop/README.md)
+
+以下は Web 版の説明です。
+
 ## 機能
 
 - **コンテンツギャラリー** — VOA Learning English・BBC Learning English の厳選エピソードを閲覧・インポート

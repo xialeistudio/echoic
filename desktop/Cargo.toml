@@ -1,0 +1,63 @@
+[package]
+name = "echoic-desktop"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Echoic for the desktop: listen, repeat, and see which sounds to fix"
+publish = false
+
+[lib]
+name = "echoic"
+
+[[bin]]
+name = "echoic"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+cpal = "0.18"
+gpui = "0.3"
+gpui-component = { version = "1.2", default-features = false, features = ["gpui-pre"] }
+# Compiling shaders at start-up avoids needing Xcode's separate Metal toolchain.
+gpui_platform = { version = "0.3", features = ["font-kit", "runtime_shaders"] }
+# The icons of drop-down menus.
+gpui-kit-assets = { version = "1.2", default-features = false, features = ["gpui-pre", "bundled"] }
+hound = "3.5"
+# Stay below api-22: from there on ort lets ONNX Runtime pick a device, which moves half the
+# graph to CoreML and costs 8x the memory and 3x the time.
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "ndarray", "download-binaries", "copy-dylibs", "tls-native", "api-21"] }
+roxmltree = "0.21"
+rusqlite = { version = "0.44", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+sys-locale = "0.3"
+symphonia = { version = "0.6", default-features = false, features = ["mp3", "aac", "isomp4", "wav", "pcm", "flac", "vorbis", "ogg"] }
+ureq = { version = "3", default-features = false, features = ["native-tls", "gzip"] }
+whisper-rs = "0.16"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+block2 = "0.6"
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["NSWorkspace", "NSAccessibility"] }
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSArray", "NSBundle", "NSCalendar", "NSDate", "NSError", "NSObject", "NSString"] }
+objc2-user-notifications = { version = "0.3.2", default-features = false, features = ["std", "block2", "bitflags", "UNNotificationContent", "UNNotificationRequest", "UNNotificationTrigger", "UNUserNotificationCenter"] }
+
+[build-dependencies]
+embed-resource = "3"
+
+[dev-dependencies]
+gpui_platform = { version = "0.3", features = ["font-kit", "runtime_shaders", "test-support"] }
+gpui = { version = "0.3", features = ["test-support"] }
+
+[profile.dev]
+debug = "line-tables-only"
+opt-level = 1
+# The scorer and the decoders are unusably slow without optimisation.
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+lto = "thin"
+strip = true
