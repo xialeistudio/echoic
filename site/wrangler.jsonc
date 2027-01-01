@@ -1,0 +1,7 @@
+{
+  "name": "echoic-site",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" },
+  "routes": [{ "pattern": "echoic.ddhigh.com", "custom_domain": true }]
+}
