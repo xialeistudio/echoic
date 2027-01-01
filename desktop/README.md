@@ -1,8 +1,8 @@
 # Echoic for the desktop
 
-[Download](https://github.com/xialeistudio/echoic/releases) for macOS and Windows.
+[Download](https://echoic.ddhigh.com/#download) for macOS and Windows.
 
-![Practising a sentence](./docs/practice-en.png)
+![Practising a sentence](./docs/practice-en.gif)
 
 Listen to a sentence, repeat it, and see which sounds to fix. Lessons are in English; the interface
 is in English, Simplified and Traditional Chinese, Japanese and Korean. Audio is processed on your
@@ -42,6 +42,7 @@ cargo test --lib
 scripts/licenses.py                                            # refresh the lists of licences, refuse GPL
 ECHOIC_DATA=<dir> cargo run --example lesson "show your hand"  # a real episode, end to end
 ECHOIC_DATA=<dir> ECHOIC_FAKE_MIC=<wav> cargo run --example shots -- <out> [width] [light|dark] [language] [pages]  # draw every page, silently
+ECHOIC_DATA=<dir> ECHOIC_FAKE_MIC=<wav> scripts/demo.sh <lesson id> <sentence> en docs/practice-en.gif  # the film above; needs ffmpeg
 ```
 
 ## How scoring works

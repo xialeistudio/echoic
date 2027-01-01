@@ -6,23 +6,21 @@
 
 ---
 
-![Echoic 演示](./demo.gif)
+![Echoic 桌面版](./desktop/docs/practice-zh.gif)
 
 ---
 
 ## 桌面版
 
-![Echoic 桌面版](./desktop/docs/practice-zh.png)
-
 macOS 與 Windows 原生應用程式，以 Rust 編寫。無需 Docker、伺服器或帳號，語音辨識與評分都在本機完成，錄音不會上傳。目前**僅支援學習英語**；其他語言與 AI 句子分析請使用下文的網頁版。
 
-**[下載](https://github.com/xialeistudio/echoic/releases)**
+**[下載](https://echoic.ddhigh.com/zh/#download)** · [GitHub Releases](https://github.com/xialeistudio/echoic/releases)
 
 | 系統 | 檔案 |
 |---|---|
 | macOS 13 以上，Apple 晶片 | `echoic-macos-arm64.dmg` |
-| macOS 13.4 以上，Intel 處理器 | `echoic-macos-x64.dmg`（尚未在 Intel Mac 實機上測試） |
-| Windows，支援 AVX2 的 Intel 或 AMD 處理器 | `echoic-windows-x64.zip`（尚未在實體電腦上測試） |
+| macOS 13.4 以上，Intel 處理器 | `echoic-macos-x64.dmg` |
+| Windows，支援 AVX2 的 Intel 或 AMD 處理器 | `echoic-windows-x64.zip` |
 | Windows 11 ARM 版 | `echoic-windows-arm64.zip` |
 
 - **首次啟動** — 需要下載兩個模型，共 466 MB。之後僅在取得新素材時需要連線。
@@ -32,6 +30,8 @@ macOS 與 Windows 原生應用程式，以 Rust 編寫。無需 Docker、伺服�
 原始碼與建置說明：[desktop/](./desktop/README.md)
 
 以下內容均針對網頁版。
+
+![Echoic 演示](./demo.gif)
 
 ## 功能特色
 

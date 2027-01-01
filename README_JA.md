@@ -6,23 +6,21 @@
 
 ---
 
-![Echoic デモ](./demo.gif)
+![Echoic デスクトップ版](./desktop/docs/practice-en.gif)
 
 ---
 
 ## デスクトップ版
 
-![Echoic デスクトップ版](./desktop/docs/practice-en.png)
-
 Rust で書かれた macOS・Windows 用のネイティブアプリです。Docker もサーバーもアカウントも不要で、音声認識と採点はパソコン上で行われ、録音が外部に送信されることはありません。現在の学習言語は**英語のみ**です。その他の言語と AI による文の分析には、以下の Web 版をご利用ください。
 
-**[ダウンロード](https://github.com/xialeistudio/echoic/releases)**
+**[ダウンロード](https://echoic.ddhigh.com/#download)** · [GitHub Releases](https://github.com/xialeistudio/echoic/releases)
 
 | システム | ファイル |
 |---|---|
 | macOS 13 以降、Apple シリコン | `echoic-macos-arm64.dmg` |
-| macOS 13.4 以降、Intel | `echoic-macos-x64.dmg`（Intel Mac の実機では未検証） |
-| Windows、AVX2 対応の Intel / AMD | `echoic-windows-x64.zip`（実機では未検証） |
+| macOS 13.4 以降、Intel | `echoic-macos-x64.dmg` |
+| Windows、AVX2 対応の Intel / AMD | `echoic-windows-x64.zip` |
 | Windows 11 on Arm | `echoic-windows-arm64.zip` |
 
 - **初回起動** — 2 つのモデル（合計 466 MB）をダウンロードします。以降、通信が必要なのは新しい教材の取得時のみです。
@@ -32,6 +30,8 @@ Rust で書かれた macOS・Windows 用のネイティブアプリです。Dock
 ソースコードとビルド手順：[desktop/](./desktop/README.md)
 
 以下は Web 版の説明です。
+
+![Echoic デモ](./demo.gif)
 
 ## 機能
 

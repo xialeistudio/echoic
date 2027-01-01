@@ -6,23 +6,21 @@
 
 ---
 
-![Echoic Demo](./demo.gif)
+![Echoic für den Desktop](./desktop/docs/practice-en.gif)
 
 ---
 
 ## Desktop-App
 
-![Echoic für den Desktop](./desktop/docs/practice-en.png)
-
 Eine native App für macOS und Windows, geschrieben in Rust. Ohne Docker, Server oder Konto: Erkennung und Bewertung laufen auf deinem Computer, und Aufnahmen verlassen ihn nie. Derzeit lässt sich damit **nur Englisch** lernen; für andere Sprachen und die KI-Satzanalyse gibt es die unten beschriebene Web-Version.
 
-**[Herunterladen](https://github.com/xialeistudio/echoic/releases)**
+**[Herunterladen](https://echoic.ddhigh.com/#download)** · [GitHub Releases](https://github.com/xialeistudio/echoic/releases)
 
 | System | Datei |
 |---|---|
 | macOS 13 oder neuer, Apple-Chip | `echoic-macos-arm64.dmg` |
-| macOS 13.4 oder neuer, Intel | `echoic-macos-x64.dmg` (noch nicht auf einem echten Intel-Mac getestet) |
-| Windows, Intel oder AMD mit AVX2 | `echoic-windows-x64.zip` (noch nicht auf einem echten PC getestet) |
+| macOS 13.4 oder neuer, Intel | `echoic-macos-x64.dmg` |
+| Windows, Intel oder AMD mit AVX2 | `echoic-windows-x64.zip` |
 | Windows 11 auf Arm | `echoic-windows-arm64.zip` |
 
 - **Erster Start** — lädt zwei Modelle herunter, zusammen 466 MB. Danach wird das Internet nur noch für neue Lektionen benötigt.
@@ -32,6 +30,8 @@ Eine native App für macOS und Windows, geschrieben in Rust. Ohne Docker, Server
 Quellcode und Build-Anleitung: [desktop/](./desktop/README.md)
 
 Der Rest dieser Seite beschreibt die Web-Version.
+
+![Echoic Demo](./demo.gif)
 
 ## Funktionen
 
