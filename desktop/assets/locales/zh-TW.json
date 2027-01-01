@@ -270,6 +270,7 @@
   "error.not_audio": "這個檔案不是能辨識的音訊",
   "error.no_audio": "檔案中沒有可用的音訊",
   "error.codec": "暫時不支援這種音訊格式",
+  "error.lesson_too_long": "音訊超過 12 小時，請先分割再匯入",
   "error.rate_changed": "音訊中途改變了取樣率，無法匯入",
   "error.no_speaker": "沒有找到喇叭或耳機",
   "error.speaker_format": "不支援喇叭格式：{name}",

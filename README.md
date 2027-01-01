@@ -89,6 +89,14 @@ Language-specific ASR and alignment models are downloaded automatically on first
 | Scoring | wav2vec2 + phonemizer |
 | LLM | OpenAI API / Ollama (optional) |
 
+## Which Setup?
+
+| You want to | Use | HTTPS and password |
+|---|---|---|
+| Learn English on one computer | [Desktop app](#desktop-app) | Not needed |
+| Use the web version on this computer | [Quick Start](#quick-start-docker) | Not needed |
+| Open it from a phone or other devices, on a server or NAS | [Self-Hosting](#self-hosting) | Required |
+
 ## Quick Start (Docker)
 
 The easiest way to run Echoic. Requires only [Docker](https://docs.docker.com/get-docker/).
@@ -132,6 +140,46 @@ LLM__OLLAMA__NUM_CTX=512
 ```
 
 > `host.docker.internal` lets the container reach Ollama on your host machine. On Linux, replace it with your host IP.
+
+---
+
+## Self-Hosting
+
+For a server or NAS that other devices connect to. If you only use Echoic on the computer it runs on, skip this section.
+
+Echoic has no login of its own, and browsers allow the microphone only over HTTPS. This setup puts [Caddy](https://caddyserver.com) in front: it obtains the certificate and asks for a password. Port 8000 is not published, so the password cannot be bypassed.
+
+**You need:** Docker Compose 2.24 or later, 4 GB of memory, 20 GB of free disk space, ports 80 and 443 open, and a domain name that points to the server.
+
+**1.** Get the code and turn your password into a hash:
+
+```bash
+git clone https://github.com/xialeistudio/echoic.git
+cd echoic
+docker run --rm -it caddy:2 caddy hash-password   # asks for a password, prints its hash
+```
+
+**2.** Create `.env` in the project root:
+
+```env
+COMPOSE_FILE=docker-compose.yml:docker-compose.selfhost.yml
+ECHOIC_DOMAIN=echoic.example.com   # your domain
+ECHOIC_USER=me
+ECHOIC_PASSWORD_HASH='$2a$14$...'  # keep the single quotes
+```
+
+**3.** Start it:
+
+```bash
+docker compose up -d --build
+```
+
+Open `https://` followed by your domain and sign in. Without a user name, password or domain in `.env`, it refuses to start.
+
+- **Upgrade** — `git pull`, then run step 3 again. Your data is kept.
+- **No public domain** — use a name ending in `.home.arpa` that your router resolves to the server. Caddy then signs the certificate itself, and the browser warns about it.
+- **One shared account** — everybody who signs in sees the same lessons, recordings and history.
+- **AI sentence analysis** — add the settings from [Quick Start](#quick-start-docker) to the same `.env`.
 
 ---
 

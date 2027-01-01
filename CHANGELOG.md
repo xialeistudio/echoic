@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Web, unreleased]
+
+### Added
+- **Self-hosting setup** — `docker-compose.selfhost.yml` puts Caddy in front of Echoic, with HTTPS and a password, and does not publish port 8000. The README now says which setup suits which use
+
+## [Desktop 0.1.2] - 2027-01-01
+
+### Security
+- Audio files with an extremely low sample rate are refused; a small one could fill the disk. A lesson can be at most 12 hours long
+
 ## [Desktop 0.1.1] - 2027-01-01
 
 ### Security

@@ -105,7 +105,8 @@ pub fn resample(input: &[f32], from: u32, to: u32) -> Vec<f32> {
 
 /// Real recordings need small tables; an odd rate in a broken file could ask for gigabytes.
 fn can_resample(from: u32, to: u32) -> bool {
-    if from == 0 {
+    // A very low rate would turn a small file into an enormous lesson.
+    if !(4_000..=768_000).contains(&from) {
         return false;
     }
     let g = gcd(from, to);
@@ -191,6 +192,9 @@ pub fn to_mono(interleaved: &[f32], channels: usize) -> Vec<f32> {
         .collect()
 }
 
+/// The longest lesson, in samples: twelve hours, 2 GB on disk.
+const LONGEST: u32 = 12 * 3600 * LESSON_RATE;
+
 struct WavOut {
     writer: hound::WavWriter<BufWriter<File>>,
 }
@@ -209,6 +213,10 @@ impl WavOut {
     }
 
     fn write(&mut self, samples: &[f32]) -> Result<()> {
+        let length = self.writer.duration() as usize + samples.len();
+        if length > LONGEST as usize {
+            bail!("{}", tr!("error.lesson_too_long"));
+        }
         for s in samples {
             self.writer
                 .write_sample((s.clamp(-1.0, 1.0) * i16::MAX as f32) as i16)?;
@@ -372,6 +380,26 @@ mod tests {
     }
 
     #[test]
+    fn a_tiny_file_cannot_become_an_enormous_lesson() {
+        let dir = std::env::temp_dir().join(format!("echoic-slow-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        for (rate, fine) in [(1, false), (8_000, true)] {
+            let (source, dest) = (dir.join("in.wav"), dir.join("out.wav"));
+            let spec = hound::WavSpec {
+                channels: 1,
+                sample_rate: rate,
+                bits_per_sample: 16,
+                sample_format: hound::SampleFormat::Int,
+            };
+            let mut writer = hound::WavWriter::create(&source, spec).unwrap();
+            (0..8_000).for_each(|_| writer.write_sample(0i16).unwrap());
+            writer.finalize().unwrap();
+            assert_eq!(import(&source, &dest).is_ok(), fine, "{rate}");
+        }
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
     fn only_odd_sample_rates_are_refused() {
         for rate in [
             8_000, 11_025, 12_000, 16_000, 22_050, 24_000, 32_000, 44_100, 48_000, 88_200, 96_000,
@@ -379,7 +407,7 @@ mod tests {
         ] {
             assert!(can_resample(rate, LESSON_RATE), "{rate}");
         }
-        for rate in [0, 191_999, 4_294_967_291] {
+        for rate in [0, 1, 100, 191_999, 4_294_967_291] {
             assert!(!can_resample(rate, LESSON_RATE), "{rate}");
         }
     }

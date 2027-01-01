@@ -83,6 +83,14 @@ SCORING__PHONEME__LANGUAGE=fr-fr
 | 發音評分 | wav2vec2 + phonemizer |
 | LLM | OpenAI API / Ollama（可選） |
 
+## 選擇使用方式
+
+| 情境 | 使用方式 | HTTPS 與密碼 |
+|---|---|---|
+| 只在一台電腦上學英語 | [桌面版](#桌面版) | 不需要 |
+| 在本機使用網頁版 | [快速開始](#快速開始docker) | 不需要 |
+| 部署到伺服器或 NAS，用手機或其他裝置存取 | [自行架設](#自行架設) | 必須設定 |
+
 ## 快速開始（Docker）
 
 最簡單的啟動方式，只需安裝 [Docker](https://docs.docker.com/get-docker/)。
@@ -126,6 +134,46 @@ LLM__OLLAMA__NUM_CTX=512
 ```
 
 > `host.docker.internal` 用於容器內存取宿主機上的 Ollama。Linux 系統請替換為宿主機 IP。
+
+---
+
+## 自行架設
+
+適用於部署到伺服器或 NAS、供其他裝置存取的情況。如果只在執行 Echoic 的電腦上使用，請略過本節。
+
+Echoic 本身沒有登入功能，瀏覽器也只允許 HTTPS 網頁使用麥克風。此設定在前面加了一層 [Caddy](https://caddyserver.com)，負責申請憑證與驗證密碼。8000 連接埠不對外開放，因此無法繞過密碼。
+
+**準備條件**：Docker Compose 2.24 以上版本、4 GB 記憶體、20 GB 可用磁碟空間、開放 80 與 443 連接埠，以及一個指向伺服器的網域。
+
+**1.** 下載程式碼，並產生密碼的雜湊值：
+
+```bash
+git clone https://github.com/xialeistudio/echoic.git
+cd echoic
+docker run --rm -it caddy:2 caddy hash-password   # 輸入密碼後顯示雜湊值
+```
+
+**2.** 在專案根目錄建立 `.env`：
+
+```env
+COMPOSE_FILE=docker-compose.yml:docker-compose.selfhost.yml
+ECHOIC_DOMAIN=echoic.example.com   # 你的網域
+ECHOIC_USER=me
+ECHOIC_PASSWORD_HASH='$2a$14$...'  # 保留單引號
+```
+
+**3.** 啟動：
+
+```bash
+docker compose up -d --build
+```
+
+瀏覽器開啟 `https://` 加上你的網域並登入。`.env` 中缺少網域、使用者名稱或密碼時會拒絕啟動。
+
+- **升級** — 執行 `git pull` 後重複第 3 步，資料會保留。
+- **沒有公開網域** — 使用以 `.home.arpa` 結尾的名稱，並在路由器中解析到伺服器。此時憑證由 Caddy 自行簽發，瀏覽器會顯示警告。
+- **共用一個帳號** — 所有登入的人看到的素材、錄音與練習記錄相同。
+- **AI 句子分析** — 將[快速開始](#快速開始docker)中的相關設定寫入同一個 `.env`。
 
 ---
 

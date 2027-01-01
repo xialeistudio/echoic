@@ -89,6 +89,14 @@ macOS 和 Windows 原生应用，使用 Rust 编写。无需 Docker、服务器�
 | 发音评分 | wav2vec2 + phonemizer |
 | LLM | OpenAI API / Ollama（可选） |
 
+## 选择使用方式
+
+| 场景 | 使用方式 | HTTPS 和密码 |
+|---|---|---|
+| 只在一台电脑上学英语 | [桌面版](#桌面版) | 不需要 |
+| 在本机使用网页版 | [快速开始](#快速开始docker) | 不需要 |
+| 部署到服务器或 NAS，用手机或其他设备访问 | [自托管](#自托管) | 必须配置 |
+
 ## 快速开始（Docker）
 
 最简单的启动方式，只需安装 [Docker](https://docs.docker.com/get-docker/)。
@@ -132,6 +140,46 @@ LLM__OLLAMA__NUM_CTX=512
 ```
 
 > `host.docker.internal` 用于容器内访问宿主机上的 Ollama。Linux 系统请替换为宿主机 IP。
+
+---
+
+## 自托管
+
+适用于部署到服务器或 NAS、供其他设备访问的情况。如果只在运行 Echoic 的电脑上使用，请跳过本节。
+
+Echoic 本身没有登录功能，浏览器也只允许 HTTPS 网页使用麦克风。此配置在前面加了一层 [Caddy](https://caddyserver.com)，负责申请证书和验证密码。8000 端口不对外开放，因此无法绕过密码。
+
+**准备条件**：Docker Compose 2.24 或更高版本、4 GB 内存、20 GB 可用磁盘空间、开放 80 和 443 端口，以及一个指向服务器的域名。
+
+**1.** 下载代码，并生成密码的哈希值：
+
+```bash
+git clone https://github.com/xialeistudio/echoic.git
+cd echoic
+docker run --rm -it caddy:2 caddy hash-password   # 输入密码后显示哈希值
+```
+
+**2.** 在项目根目录创建 `.env`：
+
+```env
+COMPOSE_FILE=docker-compose.yml:docker-compose.selfhost.yml
+ECHOIC_DOMAIN=echoic.example.com   # 你的域名
+ECHOIC_USER=me
+ECHOIC_PASSWORD_HASH='$2a$14$...'  # 保留单引号
+```
+
+**3.** 启动：
+
+```bash
+docker compose up -d --build
+```
+
+浏览器打开 `https://` 加你的域名并登录。`.env` 中缺少域名、用户名或密码时会拒绝启动。
+
+- **升级** — 执行 `git pull` 后重复第 3 步，数据会保留。
+- **没有公网域名** — 使用以 `.home.arpa` 结尾的名称，并在路由器中解析到服务器。此时证书由 Caddy 自行签发，浏览器会显示警告。
+- **共用一个账号** — 所有登录的人看到的素材、录音和练习记录相同。
+- **AI 句子分析** — 将[快速开始](#快速开始docker)中的相关配置写入同一个 `.env`。
 
 ---
 
@@ -275,17 +323,6 @@ make dev-frontend
 | `Enter` | 提交发音评估 |
 | `← →` | 上一句 / 下一句 |
 | `Esc` | 取消录音 |
-
----
-
-## 数据备份
-
-所有数据存储在两个地方：
-
-- **数据库**：Docker Volume `postgres_data`（练习记录、评分、句子状态）
-- **音频文件**：Docker Volume `storage`（上传的音频和录音）
-
-迁移或备份时复制这两个 Volume 即可。
 
 ---
 

@@ -1,0 +1,33 @@
+# Echoic on a server, behind HTTPS and a password. See "Self-hosting" in the README.
+#   docker compose -f docker-compose.yml -f docker-compose.selfhost.yml up -d --build
+services:
+  db:
+    restart: unless-stopped
+
+  app:
+    restart: unless-stopped
+    # Not reachable from outside: otherwise port 8000 would go round the password.
+    ports: !reset []
+    volumes:
+      # The other half of the models; otherwise every upgrade would fetch them again.
+      - torch_cache:/root/.cache/torch
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      ECHOIC_DOMAIN: ${ECHOIC_DOMAIN:?set it in .env}
+      ECHOIC_USER: ${ECHOIC_USER:?set it in .env}
+      ECHOIC_PASSWORD_HASH: ${ECHOIC_PASSWORD_HASH:?set it in .env}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      - app
+
+volumes:
+  caddy_data:
+  torch_cache:

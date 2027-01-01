@@ -83,6 +83,14 @@ SCORING__PHONEME__LANGUAGE=fr-fr
 | スコアリング | wav2vec2 + phonemizer |
 | LLM | OpenAI API / Ollama（任意） |
 
+## 利用方法の選択
+
+| 用途 | 利用方法 | HTTPS とパスワード |
+|---|---|---|
+| 1 台のパソコンで英語を学ぶ | [デスクトップ版](#デスクトップ版) | 不要 |
+| このパソコンで Web 版を使う | [クイックスタート](#クイックスタートdocker) | 不要 |
+| サーバーや NAS に置き、スマートフォンなどから使う | [セルフホスト](#セルフホスト) | 必須 |
+
 ## クイックスタート（Docker）
 
 最も簡単な起動方法です。[Docker](https://docs.docker.com/get-docker/) のみ必要です。
@@ -126,6 +134,46 @@ LLM__OLLAMA__NUM_CTX=512
 ```
 
 > `host.docker.internal` でコンテナからホストの Ollama にアクセスできます。Linux ではホスト IP に置き換えてください。
+
+---
+
+## セルフホスト
+
+サーバーや NAS に置き、ほかの端末から接続する場合の手順です。Echoic を動かしているパソコンだけで使う場合は不要です。
+
+Echoic 自体にログイン機能はなく、ブラウザーは HTTPS のページでしかマイクを許可しません。この構成では前段の [Caddy](https://caddyserver.com) が証明書の取得とパスワードの確認を行います。ポート 8000 は公開されないため、パスワードを迂回できません。
+
+**必要なもの**：Docker Compose 2.24 以降、メモリ 4 GB、ディスクの空き 20 GB、ポート 80 と 443 の開放、サーバーを指すドメイン名。
+
+**1.** コードを取得し、パスワードのハッシュを生成します：
+
+```bash
+git clone https://github.com/xialeistudio/echoic.git
+cd echoic
+docker run --rm -it caddy:2 caddy hash-password   # パスワードを入力するとハッシュを表示
+```
+
+**2.** プロジェクトのルートに `.env` を作成します：
+
+```env
+COMPOSE_FILE=docker-compose.yml:docker-compose.selfhost.yml
+ECHOIC_DOMAIN=echoic.example.com   # 自分のドメイン
+ECHOIC_USER=me
+ECHOIC_PASSWORD_HASH='$2a$14$...'  # 単一引用符を残す
+```
+
+**3.** 起動します：
+
+```bash
+docker compose up -d --build
+```
+
+ブラウザーで `https://` に続けてドメインを開き、ログインします。`.env` にドメイン、ユーザー名、パスワードのいずれかがない場合は起動しません。
+
+- **アップグレード** — `git pull` の後、手順 3 をもう一度実行します。データは保持されます。
+- **公開ドメインがない場合** — `.home.arpa` で終わる名前を使い、ルーターでサーバーに解決させます。証明書は Caddy が自己発行するため、ブラウザーに警告が表示されます。
+- **アカウントは共用** — ログインした全員に同じ教材、録音、履歴が表示されます。
+- **AI による文の分析** — [クイックスタート](#クイックスタートdocker)の設定を同じ `.env` に追加します。
 
 ---
 

@@ -270,6 +270,7 @@
   "error.not_audio": "対応している音声ファイルではありません",
   "error.no_audio": "ファイルに使用できる音声がありません",
   "error.codec": "この音声形式には対応していません",
+  "error.lesson_too_long": "音声が 12 時間を超えています。分割してからインポートしてください",
   "error.rate_changed": "途中でサンプルレートが変わるため取り込めません",
   "error.no_speaker": "スピーカーまたはヘッドホンが見つかりません",
   "error.speaker_format": "対応していないスピーカー形式：{name}",

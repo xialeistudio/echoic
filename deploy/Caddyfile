@@ -1,0 +1,8 @@
+# Everything goes through here: HTTPS, which browsers require for the microphone, and a password,
+# because Echoic has no login of its own.
+{$ECHOIC_DOMAIN} {
+	basic_auth {
+		{$ECHOIC_USER} {$ECHOIC_PASSWORD_HASH}
+	}
+	reverse_proxy app:8000
+}

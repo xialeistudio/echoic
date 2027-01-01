@@ -270,6 +270,7 @@
   "error.not_audio": "这个文件不是能识别的音频",
   "error.no_audio": "文件中没有可用的音频",
   "error.codec": "暂时不支持这种音频格式",
+  "error.lesson_too_long": "音频超过 12 小时，请先分割再导入",
   "error.rate_changed": "音频中途改变了采样率，无法导入",
   "error.no_speaker": "没有找到扬声器或耳机",
   "error.speaker_format": "扬声器格式不受支持：{name}",

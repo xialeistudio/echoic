@@ -81,6 +81,14 @@ SCORING__PHONEME__LANGUAGE=fr-fr
 | Notation | wav2vec2 + phonemizer |
 | LLM | OpenAI API / Ollama (optionnel) |
 
+## Quelle installation choisir ?
+
+| Vous voulez | Utilisez | HTTPS et mot de passe |
+|---|---|---|
+| Apprendre l'anglais sur un seul ordinateur | [Application de bureau](#application-de-bureau) | Inutiles |
+| Utiliser la version web sur cet ordinateur | [Démarrage rapide](#démarrage-rapide-docker) | Inutiles |
+| Y accéder depuis un téléphone ou d'autres appareils, via un serveur ou un NAS | [Auto-hébergement](#auto-hébergement) | Obligatoires |
+
 ## Démarrage rapide (Docker)
 
 La méthode la plus simple. Nécessite uniquement [Docker](https://docs.docker.com/get-docker/).
@@ -124,6 +132,46 @@ LLM__OLLAMA__NUM_CTX=512
 ```
 
 > `host.docker.internal` permet au conteneur d'accéder à Ollama sur votre machine hôte. Sur Linux, remplacez par l'IP de l'hôte.
+
+---
+
+## Auto-hébergement
+
+Pour un serveur ou un NAS auquel d'autres appareils se connectent. Si vous n'utilisez Echoic que sur l'ordinateur où il tourne, ignorez cette section.
+
+Echoic n'a pas de connexion intégrée, et les navigateurs n'autorisent le microphone qu'en HTTPS. Cette configuration place [Caddy](https://caddyserver.com) devant : il obtient le certificat et demande un mot de passe. Le port 8000 n'est pas publié, le mot de passe ne peut donc pas être contourné.
+
+**Prérequis :** Docker Compose 2.24 ou ultérieur, 4 Go de mémoire, 20 Go d'espace disque libre, les ports 80 et 443 ouverts et un nom de domaine pointant vers le serveur.
+
+**1.** Récupérez le code et générez le hachage de votre mot de passe :
+
+```bash
+git clone https://github.com/xialeistudio/echoic.git
+cd echoic
+docker run --rm -it caddy:2 caddy hash-password   # demande un mot de passe, affiche son hachage
+```
+
+**2.** Créez `.env` à la racine du projet :
+
+```env
+COMPOSE_FILE=docker-compose.yml:docker-compose.selfhost.yml
+ECHOIC_DOMAIN=echoic.example.com   # votre domaine
+ECHOIC_USER=me
+ECHOIC_PASSWORD_HASH='$2a$14$...'  # gardez les guillemets simples
+```
+
+**3.** Démarrez :
+
+```bash
+docker compose up -d --build
+```
+
+Ouvrez `https://` suivi de votre domaine et connectez-vous. S'il manque le domaine, l'utilisateur ou le mot de passe dans `.env`, le démarrage est refusé.
+
+- **Mise à jour** — `git pull`, puis répétez l'étape 3. Vos données sont conservées.
+- **Sans domaine public** — utilisez un nom en `.home.arpa` que votre routeur associe au serveur. Caddy signe alors lui-même le certificat, et le navigateur affiche un avertissement.
+- **Un seul compte partagé** — toutes les personnes connectées voient les mêmes leçons, enregistrements et historique.
+- **Analyse par IA** — ajoutez les réglages du [Démarrage rapide](#démarrage-rapide-docker) au même `.env`.
 
 ---
 

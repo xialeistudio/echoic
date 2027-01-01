@@ -81,6 +81,14 @@ SCORING__PHONEME__LANGUAGE=fr-fr
 | Bewertung | wav2vec2 + phonemizer |
 | LLM | OpenAI API / Ollama (optional) |
 
+## Welche Variante?
+
+| Du möchtest | Nutze | HTTPS und Passwort |
+|---|---|---|
+| Englisch auf einem Computer lernen | [Desktop-App](#desktop-app) | Nicht nötig |
+| Die Web-Version auf diesem Computer nutzen | [Schnellstart](#schnellstart-docker) | Nicht nötig |
+| Per Handy oder anderen Geräten zugreifen, über Server oder NAS | [Selbst hosten](#selbst-hosten) | Erforderlich |
+
 ## Schnellstart (Docker)
 
 Die einfachste Methode. Benötigt nur [Docker](https://docs.docker.com/get-docker/).
@@ -124,6 +132,46 @@ LLM__OLLAMA__NUM_CTX=512
 ```
 
 > `host.docker.internal` ermöglicht dem Container den Zugriff auf Ollama auf dem Host. Unter Linux durch die Host-IP ersetzen.
+
+---
+
+## Selbst hosten
+
+Für einen Server oder ein NAS, auf das andere Geräte zugreifen. Wer Echoic nur auf dem Computer nutzt, auf dem es läuft, kann diesen Abschnitt überspringen.
+
+Echoic hat keine eigene Anmeldung, und Browser erlauben das Mikrofon nur über HTTPS. Diese Konfiguration setzt [Caddy](https://caddyserver.com) davor: Es besorgt das Zertifikat und fragt nach dem Passwort. Port 8000 wird nicht veröffentlicht, das Passwort lässt sich also nicht umgehen.
+
+**Voraussetzungen:** Docker Compose 2.24 oder neuer, 4 GB Arbeitsspeicher, 20 GB freier Speicherplatz, offene Ports 80 und 443 sowie eine Domain, die auf den Server zeigt.
+
+**1.** Code holen und den Hash deines Passworts erzeugen:
+
+```bash
+git clone https://github.com/xialeistudio/echoic.git
+cd echoic
+docker run --rm -it caddy:2 caddy hash-password   # fragt nach dem Passwort, zeigt den Hash
+```
+
+**2.** `.env` im Projektverzeichnis anlegen:
+
+```env
+COMPOSE_FILE=docker-compose.yml:docker-compose.selfhost.yml
+ECHOIC_DOMAIN=echoic.example.com   # deine Domain
+ECHOIC_USER=me
+ECHOIC_PASSWORD_HASH='$2a$14$...'  # einfache Anführungszeichen beibehalten
+```
+
+**3.** Starten:
+
+```bash
+docker compose up -d --build
+```
+
+Öffne `https://` gefolgt von deiner Domain und melde dich an. Fehlen Domain, Benutzername oder Passwort in `.env`, startet es nicht.
+
+- **Aktualisieren** — `git pull`, dann Schritt 3 wiederholen. Deine Daten bleiben erhalten.
+- **Ohne öffentliche Domain** — verwende einen Namen mit der Endung `.home.arpa`, den dein Router auf den Server auflöst. Caddy signiert das Zertifikat dann selbst, und der Browser zeigt eine Warnung.
+- **Ein gemeinsames Konto** — alle Angemeldeten sehen dieselben Lektionen, Aufnahmen und Verläufe.
+- **KI-Satzanalyse** — trage die Einstellungen aus dem [Schnellstart](#schnellstart-docker) in dieselbe `.env` ein.
 
 ---
 

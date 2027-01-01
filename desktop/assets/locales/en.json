@@ -270,6 +270,7 @@
   "error.not_audio": "This is not a supported audio file",
   "error.no_audio": "The file has no usable audio",
   "error.codec": "This audio format is not supported",
+  "error.lesson_too_long": "The audio is longer than 12 hours. Split it, then import the parts.",
   "error.rate_changed": "The sample rate changes partway through, so it cannot be imported",
   "error.no_speaker": "No speaker or headphones found",
   "error.speaker_format": "Unsupported speaker format: {name}",

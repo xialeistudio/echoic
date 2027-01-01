@@ -270,6 +270,7 @@
   "error.not_audio": "지원하는 오디오 파일이 아닙니다",
   "error.no_audio": "파일에 사용할 수 있는 오디오가 없습니다",
   "error.codec": "지원하지 않는 오디오 형식입니다",
+  "error.lesson_too_long": "오디오가 12시간을 넘습니다. 나눈 뒤 가져오세요",
   "error.rate_changed": "중간에 샘플 속도가 바뀌어 가져올 수 없습니다",
   "error.no_speaker": "스피커나 헤드폰을 찾을 수 없습니다",
   "error.speaker_format": "지원하지 않는 스피커 형식: {name}",
